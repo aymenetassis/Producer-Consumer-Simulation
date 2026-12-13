@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1220">
+  <meta name="description" content="Interactive Concurrency Visualizer — Producer–Consumer Simulation for Operating System II.">
+  <title>Producer–Consumer Simulation</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <div class="identity">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 44 44" fill="none"><circle cx="4.8" cy="22" r="4" stroke="currentColor" stroke-width="1.6"/><path d="M3.2 22h3.2m-1.6-1.6v3.2" stroke="#E7B968" stroke-width="1.4" stroke-linecap="round"/><path d="M9.3 22H13m0 0-1.7-1.8M13 22l-1.7 1.8m14.7 0h7m0 0-1.7-1.8M33 22l-1.7 1.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><rect x="15" y="15" width="12" height="14" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M18 19h6m-6 6h6" stroke="#E7B968" stroke-width="1.6" stroke-linecap="round"/><circle cx="39.2" cy="22" r="4" stroke="currentColor" stroke-width="1.6"/><path d="M37.6 22h3.2" stroke="#E7B968" stroke-width="1.4" stroke-linecap="round"/></svg>
+        </div>
+        <div class="brand-copy"><div class="project-name">Producer–Consumer <span>Simulation</span></div><div class="subtitle">Interactive Concurrency Visualizer <i>·</i> Operating System II</div></div>
+      </div>
+      <div class="course-meta">
+        <div class="university">University of Yahia Fares of Médéa <span>2026–2027</span></div>
+        <div class="students">TASSIS AYMENE <b>·</b> HAISSAM IBRAHIM</div>
+      </div>
+    </header>
+
+    <section class="workspace" aria-label="Producer consumer simulation">
+      <div class="simulation-column">
+        <section class="sim-card panel">
+          <div class="section-heading">
+            <div><div class="eyebrow">LIVE SIMULATION</div><h1>Shared buffer</h1></div>
+            <div class="live-status"><span class="status-dot" id="status-dot"></span><span id="status-label">Stopped</span></div>
+          </div>
+          <div class="flow-head">
+            <div class="flow-title"><span>PRODUCERS</span></div>
+            <div class="flow-title"><span>BOUNDED BUFFER</span></div>
+            <div class="flow-title"><span>CONSUMERS</span></div>
+          </div>
+          <div class="flow-layout">
+            <div class="process-zone" id="producer-zone" aria-label="Producers"></div>
+            <div class="direction-arrow arrow-in" aria-hidden="true"><span></span></div>
+            <div class="buffer-wrap">
+              <div class="buffer-grid" id="buffer-grid" aria-label="Bounded buffer"></div>
+              <div class="occupancy"><span id="occupancy">0 / 5</span><span class="occupancy-label">occupied</span></div>
+            </div>
+            <div class="direction-arrow arrow-out" aria-hidden="true"><span></span></div>
+            <div class="process-zone" id="consumer-zone" aria-label="Consumers"></div>
+          </div>
+          <div class="simulation-foot">
+            <div class="legend"><span><i class="legend-dot running"></i>Running</span><span><i class="legend-dot waiting"></i>Waiting</span><span><i class="legend-dot ready"></i>Ready</span></div>
+            <div class="totals"><span>Produced <strong id="produced">0</strong></span><span>Consumed <strong id="consumed">0</strong></span></div>
+          </div>
+        </section>
+
+        <section class="control-card panel" aria-label="Configuration and controls">
+          <div class="config-row">
+            <label class="field"><span>Number of Producers</span><div class="count-control"><button type="button" class="count-button" data-adjust="producers" data-delta="-1" aria-label="Remove one producer">−</button><input id="producers" type="number" min="1" max="8" value="2" readonly aria-label="Number of producers"><button type="button" class="count-button" data-adjust="producers" data-delta="1" aria-label="Add one producer">+</button></div></label>
+            <label class="field"><span>Buffer Capacity</span><div class="count-control"><button type="button" class="count-button" data-adjust="capacity" data-delta="-1" aria-label="Decrease buffer capacity">−</button><input id="capacity" type="number" min="1" max="12" value="5" readonly aria-label="Buffer capacity"><button type="button" class="count-button" data-adjust="capacity" data-delta="1" aria-label="Increase buffer capacity">+</button></div></label>
+            <label class="field"><span>Number of Consumers</span><div class="count-control"><button type="button" class="count-button" data-adjust="consumers" data-delta="-1" aria-label="Remove one consumer">−</button><input id="consumers" type="number" min="1" max="8" value="2" readonly aria-label="Number of consumers"><button type="button" class="count-button" data-adjust="consumers" data-delta="1" aria-label="Add one consumer">+</button></div></label>
+            <label class="field speed-field"><span>Producer speed <small id="producer-speed-label">1.8s</small></span><input id="producer-speed" type="range" min="0.3" max="8" step="0.1" value="1.8"></label>
+            <label class="field speed-field"><span>Consumer speed <small id="consumer-speed-label">2.6s</small></span><input id="consumer-speed" type="range" min="0.3" max="8" step="0.1" value="2.6"></label>
+          </div>
+          <div class="control-row">
+            <div class="button-group">
+              <button class="button primary" id="start-button" data-control="start"><span class="play-icon">▶</span> Start</button>
+              <button class="button" id="pause-button" data-control="pause">Ⅱ <span>Pause</span></button>
+              <button class="button" data-control="stop">■ <span>Stop</span></button>
+              <button class="button" data-control="step">▷| <span>Step</span></button>
+            </div>
+            <button class="reset-button" data-control="reset">Reset</button>
+            <div class="sync-note"><span>empty</span> <b>·</b> <span>full</span> <b>·</b> <span>mutex</span></div>
+          </div>
+          <div class="toast" id="toast" role="status" aria-live="polite"></div>
+        </section>
+      </div>
+
+      <aside class="assistant panel" aria-label="AI Assistant">
+        <div class="assistant-head"><div class="assistant-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 5.5h16v10H11l-4 3v-3H4v-10Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="9" cy="10.5" r=".8" fill="currentColor"/><circle cx="12" cy="10.5" r=".8" fill="currentColor"/><circle cx="15" cy="10.5" r=".8" fill="currentColor"/></svg></div><div><strong>AI Assistant</strong></div><span class="assistant-online"></span></div>
+        <div class="chat-history" id="chat-history" aria-live="polite">
+          <div class="message assistant-message"><p>Hello! How can I help you?</p></div>
+        </div>
+        <form class="chat-form" id="chat-form"><input id="chat-input" type="text" maxlength="1000" placeholder="Ask or give a command…" autocomplete="off" aria-label="Message the AI Assistant"><button type="submit" aria-label="Send message"><span>Send</span><svg viewBox="0 0 20 20" fill="none"><path d="M3 10h13m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button></form>
+      </aside>
+    </section>
+    <footer class="page-foot"><span>Operating System II <b>·</b> Academic Year 2026–2027</span></footer>
+  </main>
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</body>
+</html>
